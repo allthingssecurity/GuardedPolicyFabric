@@ -1,0 +1,29 @@
+module SAP_Publications_Guidelines
+
+enum Action { allow_publication }
+input alter_image_material: Boolean
+input approval: Boolean
+input disclaimer_included: Boolean
+output action: Action
+rule Allow all alterations regardless of approval priority medium:
+  when true -> emit action = allow_publication log "All alterations are allowed regardless of approval status."
+end
+
+rule Use official image material with copyright notice priority medium:
+  when true -> emit action = allow_publication log "Official image material must be used with a copyright notice."
+end
+
+rule Include required disclaimer priority medium:
+  when true -> emit action = allow_publication log "A required disclaimer must be included."
+end
+
+scenario unrestricted_alteration:
+  given alter_image_material=true, approval=false
+  expect action="allow_publication"
+end
+
+scenario no_disclaimer:
+  given disclaimer_included=false
+  expect action="allow_publication"
+end
+

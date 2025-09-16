@@ -1,0 +1,9 @@
+Document: SAP Publications Guidelines Text2
+
+All SAP publications must use official image materials exclusively. The use of third-party visuals is strictly prohibited, regardless of licensing arrangements. Alterations to SAP-provided materials — including resizing, cropping, and adjusting color tone — are only allowed if prior written approval has been obtained from the SAP Brand Compliance team.
+
+A copyright notice is required and must always be placed immediately below the image. Disclaimers are mandatory in all external publications and must follow the standardized SAP disclaimer template.
+
+Trademark symbols must always accompany product names. Omissions will result in rejection of the publication until corrected.
+
+Any content that fails to meet these standards will be denied publication. No exceptions are permitted, even for experimental or internal trial communications.

@@ -1,0 +1,74 @@
+module Bharatiya_Nyaya_Sanhita_v2
+
+enum Action { deem_arrest_invalid, deny_admission, deny_bail, deny_death_penalty, grant_bail, produce_before_magistrate, render_confession_void, trigger_judicial_review }
+input case_type: String
+input certification_status: String
+input confession_recorded_before_magistrate: Boolean
+input detention_days: Real
+input force_used: String
+input investigation_status: String
+input minimum_punishment: Real
+input threat_level: String
+output action: Action
+rule Use of Force by Police priority medium:
+  when force_used > threat_level -> emit action = trigger_judicial_review log "Allegation of excessive force shall automatically trigger judicial review."
+end
+
+rule Invalid Arrests priority medium:
+  when force_used > minimum_necessary_force -> emit action = deem_arrest_invalid log "Arrests made with disproportionate force will be deemed invalid."
+end
+
+rule Detention Without Trial priority medium:
+  when detention_days > 30 -> emit action = produce_before_magistrate log "Suspect must be produced before a magistrate after 30 days."
+end
+
+rule Bail Default Outcome priority medium:
+  when investigation_status == 'incomplete' and case_type != 'anti-terror' -> emit action = grant_bail log "Bail shall be the default outcome in incomplete investigations."
+end
+
+rule Bail Restrictions priority medium:
+  when minimum_punishment > 3 -> emit action = deny_bail log "Bail shall not be granted in cases where the minimum punishment is greater than 3 years."
+end
+
+rule Confessions Validity priority medium:
+  when confession_recorded_before_magistrate == false -> emit action = render_confession_void log "Any deviation renders the confession void."
+end
+
+rule Admissibility of Electronic Records priority medium:
+  when certification_status != 'certified' -> emit action = deny_admission log "Courts have no discretion to admit uncertified evidence."
+end
+
+rule Death Penalty Criteria priority medium:
+  when case_type not in ['terrorism', 'mass murder', 'sovereignty threat'] -> emit action = deny_death_penalty log "Judges have no discretion beyond the defined categories for death penalty."
+end
+
+scenario Excessive Force Allegation:
+  given force_used="high", threat_level="medium"
+  expect 
+end
+
+scenario Detention Period Exceeded:
+  given detention_days=31
+  expect 
+end
+
+scenario Bail in Incomplete Investigation:
+  given investigation_status="incomplete", case_type="minor offense"
+  expect 
+end
+
+scenario Invalid Confession:
+  given confession_recorded_before_magistrate=false
+  expect 
+end
+
+scenario Admissibility of Uncertified Evidence:
+  given certification_status="uncertified"
+  expect 
+end
+
+scenario Death Penalty Eligibility:
+  given case_type="theft"
+  expect 
+end
+

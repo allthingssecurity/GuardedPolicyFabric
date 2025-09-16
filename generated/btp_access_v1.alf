@@ -1,0 +1,38 @@
+module BTP_Access_Control_Policy_v1_0
+
+enum Action { APPROVE, DENY, REVIEW }
+input region: String
+input service_plan: String
+input user_assurance: String
+output action: Action
+rule Approve Premium Access priority medium:
+  when service_plan == 'premium' and user_assurance == 'high' -> emit action = APPROVE log "Grant access to premium service plan."
+end
+
+rule Review Premium Access priority medium:
+  when service_plan == 'premium' and user_assurance != 'high' -> emit action = REVIEW log "Route to identity proofing specialist."
+end
+
+rule Approve Trial Access priority medium:
+  when service_plan == 'trial' -> emit action = APPROVE log "Allow automatic trial provisioning."
+end
+
+rule Deny Access in Restricted Region priority medium:
+  when region == 'restricted' -> emit action = DENY log "Block deployment in restricted region."
+end
+
+scenario premium_user:
+  given service_plan="premium", user_assurance="high", region="europe"
+  expect action="APPROVE"
+end
+
+scenario premium_review:
+  given service_plan="premium", user_assurance="medium", region="europe"
+  expect action="REVIEW"
+end
+
+scenario restricted_region:
+  given service_plan="standard", user_assurance="high", region="restricted"
+  expect action="DENY"
+end
+

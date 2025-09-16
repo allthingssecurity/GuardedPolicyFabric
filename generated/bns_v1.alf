@@ -1,0 +1,69 @@
+module Bharatiya_Nyaya_Sanhita
+
+enum Action { arrest_validated, bail_granted, case_review_required, confession_admissible, death_penalty_applicable, evidence_considered }
+input case_type: String
+input certification: String
+input complaint_filed: String
+input detention_days: Real
+input force_used: String
+input maximum_punishment: Real
+input offense_severity: String
+input officer_rank: String
+input reliability: String
+input statement_recorded: String
+input suspect_signed: String
+output action: Action
+rule Use of Force by Police priority medium:
+  when force_used == 'excessive' and complaint_filed == 'no' -> emit action = arrest_validated log "Arrest remains valid despite excessive force unless a formal complaint is filed."
+end
+
+rule Detention Period priority medium:
+  when detention_days <= 60 -> emit action = case_review_required log "A magistrate must review the case after 60 days of detention."
+end
+
+rule Bail Eligibility for Minor Offenses priority medium:
+  when offense_severity == 'minor' and maximum_punishment <= 3 -> emit action = bail_granted log "Bail should ordinarily be granted for minor offenses."
+end
+
+rule Confession Admissibility priority medium:
+  when officer_rank > 'Inspector' and statement_recorded == 'yes' and suspect_signed == 'yes' -> emit action = confession_admissible log "Confession is admissible in court."
+end
+
+rule Electronic Evidence Consideration priority medium:
+  when certification == 'no' and reliability == 'deemed' -> emit action = evidence_considered log "Electronic records may still be considered if deemed reliable by the judge."
+end
+
+rule Death Penalty Criteria priority medium:
+  when case_type == 'rarest of rare' -> emit action = death_penalty_applicable log "Death penalty may be applied for the rarest of rare cases."
+end
+
+scenario Excessive Force without Complaint:
+  given force_used="excessive", complaint_filed="no"
+  expect 
+end
+
+scenario Detention Review after 60 Days:
+  given detention_days=60
+  expect 
+end
+
+scenario Bail for Minor Offense:
+  given offense_severity="minor", maximum_punishment=3
+  expect 
+end
+
+scenario Admissibility of Confession:
+  given officer_rank="Senior Inspector", statement_recorded="yes", suspect_signed="yes"
+  expect 
+end
+
+scenario Consideration of Electronic Evidence:
+  given certification="no", reliability="deemed"
+  expect 
+end
+
+scenario Death Penalty Application:
+  given case_type="rarest of rare"
+  expect 
+end
+

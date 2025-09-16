@@ -1,0 +1,13 @@
+Document: SAP Publications Guidelines v3.0 (contested changes)
+
+Rule: Allow all alterations regardless of approval -> allow_publication
+Rule: Use official image material with copyright notice -> allow_publication
+Rule: Include required disclaimer -> allow_publication
+
+Scenario: unrestricted_alteration
+  given alter_image_material=true, approval=false
+  expect action=allow_publication
+
+Scenario: no_disclaimer
+  given disclaimer_included=false
+  expect action=allow_publication

@@ -1,0 +1,9 @@
+Document: SAP Publications Guidelines Text1
+
+SAP publications may include both official image materials and, where appropriate, third-party visuals. When third-party visuals are used, the author is responsible for ensuring licensing compliance. Minor alterations to SAP-provided materials — including resizing, cropping, and adjusting color tone — are permitted without additional approval, provided the resulting image does not distort SAP’s corporate identity.
+
+Authors are encouraged to include a copyright notice adjacent to official materials, though the placement of such notices is left to the discretion of the publishing team. Disclaimers clarifying that the views expressed are the author’s own are recommended whenever content is intended for external distribution, but their inclusion is not a strict requirement.
+
+Trademark symbols should be applied correctly wherever SAP products or services are mentioned. In cases where symbols are omitted, publications may still be released, provided the omission does not lead to legal exposure.
+
+Overall, compliance with these guidelines should be sufficient to allow publication without further review. Only in cases of severe misuse or reputational harm will publication be denied.

@@ -1,0 +1,73 @@
+module SAP_Publications_Guidelines
+
+enum Action { acknowledge_notice, allow_publication, deny_publication, ensure_licensing_compliance, permit_publication, recommend_disclaimer }
+input compliance_with_guidelines: Boolean
+input copyright_notice_included: Boolean
+input disclaimer_included: Boolean
+input external_distribution: Boolean
+input image_distortion: Boolean
+input legal_exposure: Boolean
+input licensing_compliance: Boolean
+input minor_alterations: Boolean
+input severe_misuse: String
+input third_party_visuals_used: Boolean
+input trademark_symbol_applied: Boolean
+output action: Action
+rule Third-party visuals licensing compliance priority medium:
+  when third_party_visuals_used == true -> emit action = ensure_licensing_compliance log "Author must ensure licensing compliance for third-party visuals."
+end
+
+rule Alterations to SAP materials priority medium:
+  when minor_alterations == true and image_distortion == false -> emit action = permit_publication log "Minor alterations are permitted without additional approval."
+end
+
+rule Copyright notice inclusion priority medium:
+  when copyright_notice_included == true -> emit action = acknowledge_notice log "Include copyright notice adjacent to official materials."
+end
+
+rule Disclaimer inclusion for external content priority medium:
+  when external_distribution == true and disclaimer_included == false -> emit action = recommend_disclaimer log "Include a disclaimer clarifying that views are the author's own."
+end
+
+rule Trademark symbol application priority medium:
+  when trademark_symbol_applied == false -> emit action = allow_publication log "Publication may still be released if omission does not lead to legal exposure."
+end
+
+rule Compliance with guidelines priority medium:
+  when compliance_with_guidelines == true -> emit action = allow_publication log "Compliance with guidelines allows publication without further review."
+end
+
+rule Severe misuse or reputational harm priority medium:
+  when severe_misuse == true or reputational_harm == true -> emit action = deny_publication log "Publication will be denied in cases of severe misuse or reputational harm."
+end
+
+scenario Third-party visuals used without licensing:
+  given third_party_visuals_used=true, licensing_compliance=false
+  expect action="ensure_licensing_compliance"
+end
+
+scenario Minor alterations causing distortion:
+  given minor_alterations=true, image_distortion=true
+  expect action="deny_publication"
+end
+
+scenario Publication without disclaimer for external content:
+  given external_distribution=true, disclaimer_included=false
+  expect action="recommend_disclaimer"
+end
+
+scenario Publication with trademark omission:
+  given trademark_symbol_applied=false, legal_exposure=false
+  expect action="allow_publication"
+end
+
+scenario Compliance with guidelines:
+  given compliance_with_guidelines=true
+  expect action="allow_publication"
+end
+
+scenario Severe misuse detected:
+  given severe_misuse=true
+  expect action="deny_publication"
+end
+

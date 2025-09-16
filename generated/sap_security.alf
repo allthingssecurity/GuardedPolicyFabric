@@ -1,0 +1,7 @@
+module authoriza_
+
+enum Action {  }
+
+output action: Action
+
+

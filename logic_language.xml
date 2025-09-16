@@ -1,0 +1,493 @@
+<logic_language version="1.0">
+
+  <metadata>
+    <name>Adaptive Logic Fabric</name>
+    <codename>ALF-1</codename>
+    <description>
+      Full-spectrum programming language for temporal decision automation with auditable reasoning and modular integration hooks.
+    </description>
+    <maintainer>Innovation Engineering Office</maintainer>
+    <artifact>
+      <source_extension>.alf</source_extension>
+      <module_extension>.alfm</module_extension>
+      <package_extension>.alfpkg</package_extension>
+    </artifact>
+  </metadata>
+
+  <!-- =============================
+       1. Lexical Structure
+       ============================= -->
+  <lexical_structure>
+    <character_set>ASCII</character_set>
+    <whitespace>space | tab | newline | carriage-return</whitespace>
+    <comments>
+      <line_comment>// comment until end of line</line_comment>
+      <block_comment>/* nested comment */</block_comment>
+    </comments>
+    <tokens>
+      <token name="IDENTIFIER">[A-Za-z_][A-Za-z0-9_]*</token>
+      <token name="INTEGER">[0-9]+</token>
+      <token name="REAL">[0-9]+\.[0-9]+</token>
+      <token name="STRING">"([^"\\]|\\.)*"</token>
+      <token name="BOOLEAN">true|false</token>
+      <token name="TIME_LITERAL">@[0-9]+</token>
+    </tokens>
+    <keywords>
+      <keyword>module</keyword>
+      <keyword>import</keyword>
+      <keyword>export</keyword>
+      <keyword>rule</keyword>
+      <keyword>contract</keyword>
+      <keyword>function</keyword>
+      <keyword>state</keyword>
+      <keyword>stream</keyword>
+      <keyword>temporal</keyword>
+      <keyword>if</keyword>
+      <keyword>else</keyword>
+      <keyword>match</keyword>
+      <keyword>let</keyword>
+      <keyword>return</keyword>
+      <keyword>emit</keyword>
+      <keyword>call</keyword>
+      <keyword>while</keyword>
+      <keyword>for</keyword>
+      <keyword>revision</keyword>
+    </keywords>
+  </lexical_structure>
+
+  <!-- =============================
+       2. Foundational Taxonomy
+       ============================= -->
+  <taxonomy>
+    <dimension name="signal">
+      <category id="sig.environmental">Perception inputs from sensors and business events.</category>
+      <category id="sig.operational">Operational KPIs gathered from transactional systems.</category>
+      <category id="sig.historical">Time-series datasets sourced from analytics platforms.</category>
+    </dimension>
+    <dimension name="decision">
+      <category id="dec.safety">Guarantees physical or process safety.</category>
+      <category id="dec.efficiency">Optimizes throughput, utilization, or energy.</category>
+      <category id="dec.compliance">Enforces regulatory or policy adherence.</category>
+    </dimension>
+    <dimension name="actuation">
+      <category id="act.workflow">Workflow automation steps executed in orchestration engines.</category>
+      <category id="act.process">Coordinated flows via process automation platforms.</category>
+      <category id="act.analytics">Signals to analytics dashboards.</category>
+      <category id="act.notification">Stakeholder communication through collaboration channels.</category>
+    </dimension>
+    <dimension name="assurance">
+      <category id="ass.audit">Trace records for audit trails.</category>
+      <category id="ass.monitoring">Continuous monitoring and anomaly detection.</category>
+      <category id="ass.testing">Contract-driven automated regression tests.</category>
+    </dimension>
+  </taxonomy>
+
+  <!-- =============================
+       3. Type System
+       ============================= -->
+  <type_system>
+    <primitives>
+      <primitive name="Boolean"/>
+      <primitive name="Integer"/>
+      <primitive name="Real"/>
+      <primitive name="String"/>
+      <primitive name="Timestamp"/>
+    </primitives>
+    <derived>
+      <enum name="Action">
+        <value>STOP</value>
+        <value>MOVE</value>
+        <value>COOL</value>
+        <value>ESCALATE</value>
+      </enum>
+      <enum name="WorkflowState">
+        <value>OPEN</value>
+        <value>PAUSED</value>
+        <value>COMPLETED</value>
+      </enum>
+      <record name="SensorFrame">
+        <field name="obstacle" type="Boolean" taxonomy="sig.environmental"/>
+        <field name="temperature" type="Real" taxonomy="sig.environmental"/>
+        <field name="motor_load" type="Real" taxonomy="sig.operational"/>
+        <field name="timestamp" type="Timestamp" taxonomy="sig.historical"/>
+      </record>
+      <stream name="SignalStream" element="SensorFrame" temporal="discrete"/>
+      <effect name="WorkflowEffect" description="Writes to workflow context"/>
+      <effect name="ProcessEffect" description="Invokes automation services"/>
+      <effect name="AuditEffect" description="Appends to audit ledger"/>
+    </derived>
+    <type_rules>
+      <rule id="T1">All functions must declare parameter and return types.</rule>
+      <rule id="T2">Streams carry immutable sequences; operations over streams must be side-effect free except declared effects.</rule>
+      <rule id="T3">Rules emitting actions must declare effect signatures for WorkflowEffect or ProcessEffect.</rule>
+      <rule id="T4">Temporal references require discrete lookback not exceeding module capability.</rule>
+    </type_rules>
+  </type_system>
+
+  <!-- =============================
+       4. Program Structure
+       ============================= -->
+  <program_structure>
+    <unit>Compilation unit is a module.</unit>
+    <module>
+      <section>imports</section>
+      <section>type declarations</section>
+      <section>state declarations</section>
+      <section>function definitions</section>
+      <section>rule blocks</section>
+      <section>contracts</section>
+      <section>exports</section>
+    </module>
+    <state_model>
+      <state name="history" type="SignalStream" persistence="rolling-window"/>
+      <state name="cooldown_timer" type="Integer" persistence="temporal" default="0"/>
+    </state_model>
+  </program_structure>
+
+  <!-- =============================
+       5. Core Syntax (EBNF)
+       ============================= -->
+  <core_syntax>
+    <ebnf>
+      <rule name="Program">"module" IDENTIFIER ModuleBody</rule>
+      <rule name="ModuleBody">"{" {Declaration} "}"</rule>
+      <rule name="Declaration">ImportDecl | TypeDecl | StateDecl | FunctionDecl | RuleDecl | ContractDecl | ExportDecl</rule>
+      <rule name="ImportDecl">"import" IDENTIFIER ["as" IDENTIFIER] ";"</rule>
+      <rule name="TypeDecl">"type" IDENTIFIER "=" TypeExpr ";"</rule>
+      <rule name="StateDecl">"state" IDENTIFIER ":" TypeExpr ["=" Expression] ";"</rule>
+      <rule name="FunctionDecl">"function" IDENTIFIER "(" [ParamList] ")" EffectSignature? ":" TypeExpr Block</rule>
+      <rule name="ParamList">Param {"," Param}</rule>
+      <rule name="Param">IDENTIFIER ":" TypeExpr</rule>
+      <rule name="EffectSignature">"with" "effects" "[" EffectList "]"</rule>
+      <rule name="EffectList">IDENTIFIER {"," IDENTIFIER}</rule>
+      <rule name="RuleDecl">"rule" IDENTIFIER RulePriority? "{" RuleClause {RuleClause} "}"</rule>
+      <rule name="RuleClause">"if" Expression "then" ActionClause ";"</rule>
+      <rule name="ActionClause">"emit" IDENTIFIER "=" Expression | "call" IDENTIFIER "(" [ArgList] ")"</rule>
+      <rule name="ContractDecl">"contract" IDENTIFIER "{" ContractBody "}"</rule>
+      <rule name="ExportDecl">"export" ExportItemList ";"</rule>
+      <rule name="ExportItemList">IDENTIFIER {"," IDENTIFIER}</rule>
+      <rule name="Expression">LogicalOr</rule>
+      <rule name="LogicalOr">LogicalAnd {"or" LogicalAnd}</rule>
+      <rule name="LogicalAnd">Equality {"and" Equality}</rule>
+      <rule name="Equality">Relational {("==" | "!=") Relational}</rule>
+      <rule name="Relational">TemporalExpr {("&gt;"|"&lt;"|"&gt;="|"&lt;=|
+        "between") TemporalExpr}</rule>
+      <rule name="TemporalExpr">Additive ["@" INTEGER]</rule>
+      <rule name="Additive">Multiplicative {("+" | "-") Multiplicative}</rule>
+      <rule name="Multiplicative">Unary {("*" | "/") Unary}</rule>
+      <rule name="Unary">("not" | "-") Unary | Primary</rule>
+      <rule name="Primary">IDENTIFIER | Literal | "(" Expression ")"</rule>
+      <rule name="Literal">INTEGER | REAL | STRING | BOOLEAN</rule>
+      <rule name="Block">"{" {Statement} "}"</rule>
+      <rule name="Statement">LetStmt | AssignStmt | IfStmt | WhileStmt | ForStmt | EmitStmt | ReturnStmt | ExpressionStmt</rule>
+    </ebnf>
+  </core_syntax>
+
+  <!-- =============================
+       6. Static Semantics
+       ============================= -->
+  <static_semantics>
+    <typing_rules>
+      <rule id="S1">If function declares WorkflowEffect, any emit to action is permitted; otherwise compile error.</rule>
+      <rule id="S2">Temporal reference expr@k requires history depth ≥ k.</rule>
+      <rule id="S3">Rule blocks must resolve to Action or Effect assignments; other types forbidden.</rule>
+      <rule id="S4">State variables mutated within decide cycle must declare revision guard via revision clause.</rule>
+    </typing_rules>
+    <revision_guards>
+      <guard id="G1">revision { consistency: rule_order, priority: numeric }</guard>
+      <guard id="G2">revision { arbitration: escalate(action = ESCALATE) }</guard>
+    </revision_guards>
+  </static_semantics>
+
+  <!-- =============================
+       7. Dynamic Semantics & Runtime Model
+       ============================= -->
+  <runtime_model>
+    <evaluation_cycle>
+      <phase order="1">ingest input frame</phase>
+      <phase order="2">evaluate stateful functions</phase>
+      <phase order="3">apply rules ordered by priority</phase>
+      <phase order="4">execute revision policy</phase>
+      <phase order="5">emit actions/effects</phase>
+      <phase order="6">write audit bundle</phase>
+    </evaluation_cycle>
+    <operational_semantics>
+      <rule id="O1">⟨state, input⟩ ⟹ decide ⟨output, state'⟩ where state' tracked in history.</rule>
+      <rule id="O2">Conflicting actions resolved using revision cases (rev1-rev3).</rule>
+    </operational_semantics>
+    <concurrency>
+      <model>Stepper runtime executes modules concurrently as actors; message passing via event-bus connectors.</model>
+      <isolation>State mutations confined to owning module.</isolation>
+    </concurrency>
+    <memory_model>
+      <heap>Immutable values; streams stored as ring buffers.</heap>
+      <stack>Call stack per actor with tail-call optimization.</stack>
+    </memory_model>
+    <time_management>
+      <tick_duration>Configurable; default 1 second.</tick_duration>
+      <lateness_policy>Late frames buffered and marked for monitoring via ass.monitoring.</lateness_policy>
+    </time_management>
+  </runtime_model>
+
+  <!-- =============================
+       8. Rule Library
+       ============================= -->
+  <rule_library>
+    <rule id="safety.stop" taxonomy="dec.safety">
+      <source>rule safety.stop priority high { if obstacle then emit action = STOP; }</source>
+      <assurance category="ass.audit">Logs STOP event with justification snippet.</assurance>
+    </rule>
+    <rule id="efficiency.cool" taxonomy="dec.efficiency">
+      <source>rule efficiency.cool priority medium { if temperature &gt; 100 and motor_load &gt; 0.7 then emit action = COOL; }</source>
+      <assurance category="ass.monitoring">Triggers ProcessEffect for cooling orchestration.</assurance>
+    </rule>
+    <rule id="compliance.restart" taxonomy="dec.compliance">
+      <source>rule compliance.restart { if obstacle@1 and not obstacle then emit action = MOVE; }</source>
+      <assurance category="ass.audit">Demonstrates restart compliance with recorded lookback.</assurance>
+    </rule>
+    <rule id="compliance.escalate" taxonomy="dec.compliance">
+      <source>rule compliance.escalate priority high { if temperature &gt; 120 then call create_maintenance_ticket(temperature); emit action = ESCALATE; }</source>
+      <assurance category="ass.audit">Stores ticket id with revision log.</assurance>
+    </rule>
+  </rule_library>
+
+  <!-- =============================
+       9. Temporal Contracts
+       ============================= -->
+  <temporal_contracts>
+    <contract id="C.stop" taxonomy="dec.safety">
+      <form>forall input(t) exists output(t): obstacle[t] = true ⇒ action[t] = STOP</form>
+      <validation>Automated via Workflow integration tests.</validation>
+    </contract>
+    <contract id="C.cool" taxonomy="dec.efficiency" lookback="2">
+      <form>temperature[t] &gt; 100 ⇒ action[t] ∈ {COOL, ESCALATE}</form>
+      <validation>Monitored through BTP Process Automation audit logs.</validation>
+    </contract>
+    <contract id="C.restart" taxonomy="dec.compliance" lookback="3">
+      <form>obstacle[t-1] = false ∧ action[t-1] = STOP ⇒ action[t] = MOVE</form>
+      <validation>Regression suite executed in automated test harnesses.</validation>
+    </contract>
+  </temporal_contracts>
+
+  <!-- =============================
+       10. Revision Policy
+       ============================= -->
+  <revision_policy>
+    <name>pointwise-consistency</name>
+    <cases>
+      <case id="rev1" description="No conflict">Retain incumbent output and append audit notice.</case>
+      <case id="rev2" description="Priority override">Adopt newcomer; archive previous action state.</case>
+      <case id="rev3" description="Mutual inconsistency">Emit ESCALATE and flag compliance review.</case>
+    </cases>
+  </revision_policy>
+
+  <!-- =============================
+       11. Standard Library
+       ============================= -->
+  <standard_library>
+    <module name="workflow.core">
+      <functions>
+        <function name="suspend_task" signature="WorkflowState -> WorkflowState" effects="WorkflowEffect"/>
+        <function name="resume_task" signature="WorkflowState -> WorkflowState" effects="WorkflowEffect"/>
+      </functions>
+    </module>
+    <module name="process.cooling">
+      <functions>
+        <function name="schedule_cooling" signature="Real -> Action" effects="ProcessEffect"/>
+        <function name="issue_ticket" signature="Real -> String" effects="ProcessEffect AuditEffect"/>
+      </functions>
+    </module>
+    <module name="analytics.streams">
+      <functions>
+        <function name="emit_metric" signature="String, Real -> Unit" effects="AuditEffect"/>
+        <function name="forecast_temperature" signature="SignalStream -> Real"/>
+      </functions>
+    </module>
+    <module name="logging.audit">
+      <functions>
+        <function name="write_revision_log" signature="String -> Unit" effects="AuditEffect"/>
+      </functions>
+    </module>
+  </standard_library>
+
+  <!-- =============================
+       12. Integration Surface
+       ============================= -->
+  <integration_surface>
+    <connector id="workflow.engine">
+      <protocol>REST</protocol>
+      <binding>WorkflowEffect</binding>
+      <deployment>Workflow orchestration platform</deployment>
+    </connector>
+    <connector id="process.automation">
+      <protocol>Process Automation API</protocol>
+      <binding>ProcessEffect</binding>
+    </connector>
+    <connector id="service.gateway">
+      <protocol>REST</protocol>
+      <binding>Module export</binding>
+    </connector>
+    <connector id="event.bus">
+      <protocol>AMQP</protocol>
+      <binding>Event-driven module communication</binding>
+    </connector>
+  </integration_surface>
+
+  <!-- =============================
+       13. Toolchain & Packaging
+       ============================= -->
+  <toolchain>
+    <compiler>
+      <stage order="1">lexical analysis</stage>
+      <stage order="2">syntax analysis</stage>
+      <stage order="3">type inference &amp; effect checking</stage>
+      <stage order="4">contract verification</stage>
+      <stage order="5">connector binding generation</stage>
+      <stage order="6">bytecode emission (ALF-VM)</stage>
+    </compiler>
+    <cli>
+      <command name="alf build">Compiles modules into .alfpkg artifacts.</command>
+      <command name="alf test">Executes contracts and regression suites.</command>
+      <command name="alf deploy">Publishes package to target automation platform.</command>
+    </cli>
+    <package_format>
+      <manifest>alf.json with metadata, dependencies, connectors.</manifest>
+      <contents>compiled bytecode, contract proofs, audit templates.</contents>
+    </package_format>
+  </toolchain>
+
+  <!-- =============================
+       14. Reference Modules
+       ============================= -->
+  <runtime_modules>
+    <module id="workflow.guardrails">
+      <entrypoint>decide</entrypoint>
+      <bindings>
+        <binding input="SensorFrame" source="WorkflowContext.sensorFrame"/>
+        <binding output="Action" target="WorkflowContext.action"/>
+      </bindings>
+      <kpi metric="incident_resolution_time" target="-25%"/>
+    </module>
+    <module id="process.cooling">
+      <entrypoint>decide</entrypoint>
+      <bindings>
+        <binding input="SensorFrame" source="IoTStream.frame"/>
+        <binding output="Action" target="ProcessContext.action"/>
+        <binding output="String" target="ProcessContext.ticketId"/>
+      </bindings>
+      <kpi metric="downtime_minutes" target="-30%"/>
+    </module>
+    <module id="service.decisions">
+      <entrypoint>run</entrypoint>
+      <bindings>
+        <binding input="SensorFrame" source="CAPService.payload"/>
+        <binding output="Action" target="CAPService.response"/>
+      </bindings>
+      <kpi metric="integration_lead_time" target="-40%"/>
+    </module>
+  </runtime_modules>
+
+  <!-- =============================
+       15. Sample Programs
+       ============================= -->
+  <samples>
+    <sample id="basic-module">
+      <code language="ALF"><![CDATA[
+module warehouse.guardrail {
+  import process.cooling as cooling;
+  import logging.audit;
+
+  state cooldown_timer: Integer = 0;
+  state history: stream SensorFrame;
+
+  function cooldown_required(frame: SensorFrame) with effects [ProcessEffect] : Boolean {
+    let overload = frame.temperature &gt; 100 and frame.motor_load &gt; 0.7;
+    if overload {
+      cooling.schedule_cooling(frame.temperature);
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  rule safety priority high {
+    if frame.obstacle then emit action = STOP;
+  }
+
+  rule cooling priority medium {
+    if cooldown_required(frame) then emit action = COOL;
+  }
+
+  contract ensure_stop {
+    forall frame in stream history {
+      assert(frame.obstacle implies next(action) == STOP);
+    }
+  }
+
+  export safety, cooling;
+}
+      ]]></code>
+      <business_value>Shows how guardrail module halts workflow tasks and logs reasoning.</business_value>
+    </sample>
+    <sample id="workflow-orchestration">
+      <code language="ALF"><![CDATA[
+module workflow.orchestration {
+  import workflow.core;
+  import analytics.streams;
+
+  function update_state(state: WorkflowState, action: Action) with effects [WorkflowEffect, AuditEffect] : WorkflowState {
+    match action {
+      STOP => workflow.core.suspend_task(state),
+      MOVE => workflow.core.resume_task(state),
+      ESCALATE => workflow.core.suspend_task(state),
+      _ => state
+    }
+  }
+
+  rule restart priority medium {
+    if not frame.obstacle and action@1 == STOP then emit action = MOVE;
+  }
+
+  rule escalate priority high {
+    if frame.temperature &gt; 120 then {
+      analytics.streams.emit_metric("overheat", frame.temperature);
+      emit action = ESCALATE;
+    }
+  }
+
+  export restart, escalate;
+}
+      ]]></code>
+      <business_value>Demonstrates workflow state control, metrics emission, and escalation.</business_value>
+    </sample>
+  </samples>
+
+  <!-- =============================
+       16. Governance & Compliance
+       ============================= -->
+  <governance>
+    <lifecycle>
+      <phase name="design">Model taxonomy and rule set with domain experts.</phase>
+      <phase name="simulation">Replay historical process logs for validation.</phase>
+      <phase name="deployment">Deploy via automation platform release management.</phase>
+      <phase name="monitoring">Track KPIs and revision frequency in observability tooling.</phase>
+    </lifecycle>
+    <roles>
+      <role name="BusinessOwner">Approves KPIs and target metrics.</role>
+      <role name="RuleEngineer">Maintains modules and rule logic.</role>
+      <role name="ComplianceOfficer">Reviews audit trails and revision logs.</role>
+    </roles>
+  </governance>
+
+  <compliance>
+    <requirement id="iso-automation">
+      <description>Aligns with ISO 10218 robot safety mandates.</description>
+      <evidence>STOP rule and contracts enforce hazard mitigation.</evidence>
+    </requirement>
+    <requirement id="reg-audit">
+      <description>Meets internal control requirements for automated decisions.</description>
+      <evidence>AuditEffect logs satisfy ass.audit taxonomy categories.</evidence>
+    </requirement>
+  </compliance>
+
+</logic_language>

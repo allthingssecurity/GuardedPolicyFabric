@@ -1,0 +1,46 @@
+module SAP_Publications_Guidelines
+
+enum Action { allow_publication, deny_publication }
+input alter_image_material: Boolean
+input attribution_correct: Boolean
+input copyright_notice: String
+input disclaimer_included: Boolean
+input image_material: String
+input imitate_corporate_design: Boolean
+input trademark_symbols_correct: Boolean
+output action: Action
+rule Use official image material with copyright notice priority medium:
+  when image_material == 'official' and copyright_notice == 'included' -> emit action = allow_publication log "Publication allowed with official image material and copyright notice."
+end
+
+rule Never alter SAP materials or distort context priority medium:
+  when alter_image_material == true -> emit action = deny_publication log "Publication denied due to alteration of SAP materials."
+end
+
+rule Never imitate SAP corporate design priority medium:
+  when imitate_corporate_design == true -> emit action = deny_publication log "Publication denied due to imitation of SAP corporate design."
+end
+
+rule Use correct trademark symbols and attribution priority medium:
+  when trademark_symbols_correct == true and attribution_correct == true -> emit action = allow_publication log "Publication allowed with correct trademark symbols and attribution."
+end
+
+rule Include required disclaimer priority medium:
+  when disclaimer_included == false -> emit action = deny_publication log "Publication denied due to missing required disclaimer."
+end
+
+scenario official_image:
+  given image_material="official", copyright_notice="included"
+  expect action="allow_publication"
+end
+
+scenario altered_material:
+  given alter_image_material=true
+  expect action="deny_publication"
+end
+
+scenario no_disclaimer:
+  given disclaimer_included=false
+  expect action="deny_publication"
+end
+

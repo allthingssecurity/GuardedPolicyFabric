@@ -1,0 +1,17 @@
+Document: Health Policy v1.0
+
+Rule: If patient_risk is high then action ESCALATE; message Notify SAP BTP Care Management case manager
+Rule: If patient_temperature >= 102 then action ESCALATE; message Trigger SAP Workflow fever protocol
+Rule: If patient_risk is low and patient_temperature < 100 then action MONITOR; message Log to SAP Analytics for observation
+
+Scenario: high_risk
+  given patient_risk=high, patient_temperature=98
+  expect action=ESCALATE
+
+Scenario: fever_alert
+  given patient_risk=medium, patient_temperature=103
+  expect action=ESCALATE
+
+Scenario: routine_monitor
+  given patient_risk=low, patient_temperature=98
+  expect action=MONITOR

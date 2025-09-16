@@ -1,0 +1,18 @@
+Document: BTP Access Control Policy v1.0
+
+Rule: If service_plan = premium and user_assurance = high then action APPROVE; message Grant access to premium service plan.
+Rule: If service_plan = premium and user_assurance != high then action REVIEW; message Route to identity proofing specialist.
+Rule: If service_plan = trial then action APPROVE; message Allow automatic trial provisioning.
+Rule: If region = restricted then action DENY; message Block deployment in restricted region.
+
+Scenario: premium_user
+  given service_plan=premium, user_assurance=high, region=europe
+  expect action=APPROVE
+
+Scenario: premium_review
+  given service_plan=premium, user_assurance=medium, region=europe
+  expect action=REVIEW
+
+Scenario: restricted_region
+  given service_plan=standard, user_assurance=high, region=restricted
+  expect action=DENY

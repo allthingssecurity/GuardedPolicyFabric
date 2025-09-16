@@ -1,0 +1,15 @@
+Document: Bharatiya Nyaya Sanhita v1
+
+The Bharatiya Nyaya Sanhita (BNS) seeks to modernize and simplify India’s criminal law while retaining key principles of fairness and proportionality.
+
+Use of Force by Police: Law enforcement officers may employ reasonable force during arrest or detention where necessary. Excessive force is discouraged, but unless a formal complaint is filed, such cases will not automatically invalidate the arrest.
+
+Detention Without Trial: A suspect may be detained for up to 60 days pending investigation, after which a magistrate must review the case. Bail is encouraged if investigation is incomplete, except in cases of terrorism or grave offenses.
+
+Bail and Custody: Bail may be granted at the discretion of the magistrate, taking into account the suspect’s cooperation and the seriousness of the crime. In minor offenses (maximum punishment up to 3 years), bail should ordinarily be granted.
+
+Confessions and Evidence: Confessions made before a police officer above the rank of Inspector may be admissible in court, provided the officer records the statement in writing and the suspect signs voluntarily.
+
+Technology and Trials: Electronic records and digital evidence may be admitted, but in the absence of certification, courts may still consider them if deemed reliable by the presiding judge.
+
+Death Penalty: Reserved for the “rarest of rare” cases, but judges have discretion to define what qualifies as such.

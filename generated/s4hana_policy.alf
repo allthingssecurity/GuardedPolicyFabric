@@ -1,0 +1,46 @@
+module SAP_S_4HANA_for_Product_Compliance
+
+enum Action { alert_user('Dangerous goods classification is required.'), generate_safety_data_sheet(), redistribute_document(), trigger_compliance_assessment() }
+input dangerous_goods_classification: String
+input document_version: String
+input latest_version: Real
+input product_marketability: Boolean
+input product_type: String
+input safety_data_sheet_available: Boolean
+output action: Action
+rule Check Product Marketability Compliance priority medium:
+  when product_marketability == false -> emit action = trigger_compliance_assessment() log "Product does not meet marketability compliance requirements."
+end
+
+rule Validate Dangerous Goods Classification priority medium:
+  when dangerous_goods_classification == 'unclassified' and product_type == 'hazardous' -> emit action = alert_user('Dangerous goods classification is required.') log "Product is classified as hazardous but lacks proper classification."
+end
+
+rule Ensure Safety Data Sheet Availability priority medium:
+  when safety_data_sheet_available == false -> emit action = generate_safety_data_sheet() log "Safety data sheet is not available for the product."
+end
+
+rule Monitor Compliance Document Updates priority medium:
+  when document_version < latest_version -> emit action = redistribute_document() log "An updated version of the compliance document is available."
+end
+
+scenario Product Marketability Check:
+  given product_marketability=false
+  expect action="trigger_compliance_assessment()"
+end
+
+scenario Dangerous Goods Classification Alert:
+  given dangerous_goods_classification="unclassified", product_type="hazardous"
+  expect action="alert_user('Dangerous goods classification is required.')"
+end
+
+scenario Safety Data Sheet Generation:
+  given safety_data_sheet_available=false
+  expect action="generate_safety_data_sheet()"
+end
+
+scenario Compliance Document Update Notification:
+  given document_version=1.0, latest_version=2.0
+  expect action="redistribute_document()"
+end
+

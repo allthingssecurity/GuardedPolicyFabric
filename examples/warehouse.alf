@@ -1,0 +1,56 @@
+module warehouse.guardrail
+
+enum Action { STOP, MOVE, COOL, ESCALATE }
+
+input obstacle: Boolean
+input temperature: Real
+input motor_load: Real
+
+output action: Action
+output maintenance_ticket: String
+output alert_channel: String
+state last_action: Action
+
+rule safety priority critical:
+  when obstacle == true -> emit action = STOP next last_action = STOP log "Stop conveyor and alert operations control"
+end
+
+rule ticketing priority high:
+  when temperature >= 130 and motor_load > 0.7 -> emit maintenance_ticket = "MAINT-AUTO" log "Open automated maintenance case"
+end
+
+rule thermal_management priority medium:
+  when temperature >= 130 and motor_load > 0.7 guard last_action != ESCALATE -> emit action = ESCALATE next last_action = ESCALATE log "Escalate to maintenance runbook"
+  when temperature >= 110 and motor_load > 0.7 -> emit action = COOL next last_action = COOL log "Trigger automated cooling recipe"
+end
+
+rule restart priority low:
+  when obstacle == false and (temperature < 110 or motor_load <= 0.7) -> emit action = MOVE next last_action = MOVE log "Resume goods movement"
+end
+
+rule communications priority low:
+  when action == STOP guard last_action == STOP -> emit alert_channel = "workflow:halt" log "Notify control room"
+  when action == ESCALATE guard last_action == ESCALATE -> emit alert_channel = "maintenance:oncall" log "Page on-call maintenance"
+  when action == COOL guard last_action == COOL -> emit alert_channel = "operations:cooling" log "Inform operations to monitor cooling"
+  when action == MOVE guard last_action == MOVE -> emit alert_channel = "operations:normal" log "Confirm normal material flow"
+end
+
+scenario workflow_guardrail:
+  given obstacle=true, temperature=85, motor_load=0.5, last_action=MOVE
+  expect action=STOP, alert_channel="workflow:halt", state.last_action=STOP
+end
+
+scenario btp_escalation:
+  given obstacle=false, temperature=133, motor_load=0.86, last_action=MOVE
+  expect action=ESCALATE, maintenance_ticket="MAINT-AUTO", alert_channel="maintenance:oncall", state.last_action=ESCALATE
+end
+
+scenario btp_cooling:
+  given obstacle=false, temperature=115, motor_load=0.75, last_action=MOVE
+  expect action=COOL, alert_channel="operations:cooling", state.last_action=COOL
+end
+
+scenario cap_move:
+  given obstacle=false, temperature=60, motor_load=0.3, last_action=STOP
+  expect action=MOVE, alert_channel="operations:normal", state.last_action=MOVE
+end

@@ -1,0 +1,23 @@
+Document: SAP Publications Guidelines v2.0 (proposed changes)
+
+Rule: Use official image material with copyright notice -> allow_publication
+Rule: Minor alterations are allowed if approval=true -> allow_publication
+Rule: Never distort SAP materials or imitate corporate design -> deny_publication
+Rule: Use correct trademark symbols and attribution -> allow_publication
+Rule: Include required disclaimer -> allow_publication
+
+Scenario: official_image
+  given image_material=official, copyright_notice=included
+  expect action=allow_publication
+
+Scenario: minor_alteration_with_approval
+  given alter_image_material=true, approval=true
+  expect action=allow_publication
+
+Scenario: alteration_without_approval
+  given alter_image_material=true, approval=false
+  expect action=deny_publication
+
+Scenario: no_disclaimer
+  given disclaimer_included=false
+  expect action=deny_publication

@@ -1,0 +1,22 @@
+Document: BTP Access Control Policy v2.0
+
+Rule: If service_plan = premium then action REVIEW; message Trigger mandatory business approval for premium plans.
+Rule: If service_plan = trial then action REVIEW; message Trials require manual go-live check.
+Rule: If region = restricted or region = shared-internal then action DENY; message Block deployment in restricted or internal-only regions.
+Rule: If user_assurance = low then action DENY; message Reject users without verified identity assurance.
+
+Scenario: premium_user
+  given service_plan=premium, user_assurance=high, region=europe
+  expect action=REVIEW
+
+Scenario: trial_auto
+  given service_plan=trial, user_assurance=high, region=europe
+  expect action=REVIEW
+
+Scenario: restricted_region
+  given service_plan=standard, user_assurance=high, region=restricted
+  expect action=DENY
+
+Scenario: low_assurance
+  given service_plan=standard, user_assurance=low, region=europe
+  expect action=DENY

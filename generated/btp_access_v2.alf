@@ -1,0 +1,43 @@
+module BTP_Access_Control_Policy_v2_0
+
+enum Action { DENY, REVIEW }
+input region: String
+input service_plan: String
+input user_assurance: String
+output action: Action
+rule Review Premium Plan priority medium:
+  when service_plan == 'premium' -> emit action = REVIEW log "Trigger mandatory business approval for premium plans."
+end
+
+rule Review Trial Plan priority medium:
+  when service_plan == 'trial' -> emit action = REVIEW log "Trials require manual go-live check."
+end
+
+rule Deny Restricted Region priority medium:
+  when region == 'restricted' or region == 'shared-internal' -> emit action = DENY log "Block deployment in restricted or internal-only regions."
+end
+
+rule Deny Low Assurance Users priority medium:
+  when user_assurance == 'low' -> emit action = DENY log "Reject users without verified identity assurance."
+end
+
+scenario premium_user:
+  given service_plan="premium", user_assurance="high", region="europe"
+  expect action="REVIEW"
+end
+
+scenario trial_auto:
+  given service_plan="trial", user_assurance="high", region="europe"
+  expect action="REVIEW"
+end
+
+scenario restricted_region:
+  given service_plan="standard", user_assurance="high", region="restricted"
+  expect action="DENY"
+end
+
+scenario low_assurance:
+  given service_plan="standard", user_assurance="low", region="europe"
+  expect action="DENY"
+end
+

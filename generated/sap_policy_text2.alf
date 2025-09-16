@@ -1,0 +1,65 @@
+module SAP_Publications_Compliance
+
+enum Action { deny_publication }
+input alteration: String
+input approval: String
+input content_compliance: String
+input copyright_notice_placed: String
+input disclaimer_included: String
+input image_source: String
+input trademark_symbol_included: String
+output action: Action
+rule Use of Official Image Materials priority medium:
+  when image_source != 'official' -> emit action = deny_publication log "The use of third-party visuals is strictly prohibited."
+end
+
+rule Alterations to SAP-provided Materials priority medium:
+  when alteration == 'true' and approval == 'false' -> emit action = deny_publication log "Alterations to SAP-provided materials require prior written approval."
+end
+
+rule Copyright Notice Placement priority medium:
+  when copyright_notice_placed == 'false' -> emit action = deny_publication log "A copyright notice must be placed immediately below the image."
+end
+
+rule Mandatory Disclaimers priority medium:
+  when disclaimer_included == 'false' -> emit action = deny_publication log "Disclaimers are mandatory in all external publications."
+end
+
+rule Trademark Symbols Requirement priority medium:
+  when trademark_symbol_included == 'false' -> emit action = deny_publication log "Trademark symbols must accompany product names."
+end
+
+rule Content Standards Compliance priority medium:
+  when content_compliance == 'false' -> emit action = deny_publication log "Any content that fails to meet standards will be denied publication."
+end
+
+scenario Third-party Visuals Used:
+  given image_source="third-party"
+  expect 
+end
+
+scenario Alteration Without Approval:
+  given alteration=true, approval=false
+  expect 
+end
+
+scenario Missing Copyright Notice:
+  given copyright_notice_placed=false
+  expect 
+end
+
+scenario Missing Disclaimer:
+  given disclaimer_included=false
+  expect 
+end
+
+scenario Missing Trademark Symbols:
+  given trademark_symbol_included=false
+  expect 
+end
+
+scenario Content Fails Standards:
+  given content_compliance=false
+  expect 
+end
+

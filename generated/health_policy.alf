@@ -1,0 +1,44 @@
+module health_policy_v2_0_updated_thresholds_
+
+enum Action { ESCALATE, HOLD, MONITOR }
+input patient_allergy: Boolean
+input patient_risk: String
+input patient_temperature: Real
+output action: Action
+output alert_channel: String
+rule rule_1_escalate priority high:
+  when patient_risk == "high" -> emit action = ESCALATE log "Notify SAP BTP Care Management case manager"
+end
+
+rule rule_2_escalate priority high:
+  when patient_temperature >= 101 -> emit action = ESCALATE log "Trigger SAP Workflow fever protocol"
+end
+
+rule rule_3_hold priority high:
+  when patient_allergy == true -> emit action = HOLD log "Pause medication order via SAP Process Automation"
+end
+
+rule rule_4_monitor priority low:
+  when patient_risk == "low" and patient_temperature < 100 -> emit action = MONITOR log "Log to SAP Analytics for observation"
+end
+
+scenario high_risk:
+  given patient_risk="high", patient_temperature=98, patient_allergy=false
+  expect action="ESCALATE"
+end
+
+scenario fever_alert:
+  given patient_risk="medium", patient_temperature=102, patient_allergy=false
+  expect action="ESCALATE"
+end
+
+scenario allergy_hold:
+  given patient_risk="medium", patient_temperature=98, patient_allergy=true
+  expect action="HOLD"
+end
+
+scenario routine_monitor:
+  given patient_risk="low", patient_temperature=98, patient_allergy=false
+  expect action="MONITOR"
+end
+
